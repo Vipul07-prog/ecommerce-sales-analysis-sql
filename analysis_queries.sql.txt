@@ -1,0 +1,59 @@
+SELECT
+ROUND(SUM(quantity * unit_price),2) AS total_revenue
+FROM order_items;
+SELECT COUNT(*) AS total_orders
+FROM orders;
+SELECT COUNT(*) AS total_customers
+FROM customers;
+SELECT
+ROUND(
+SUM(quantity * unit_price) /
+COUNT(DISTINCT order_id),2
+) AS avg_order_value
+FROM order_items;
+SELECT
+DATE_FORMAT(o.order_date,'%Y-%m') AS month,
+ROUND(SUM(oi.quantity * oi.unit_price),2) AS revenue
+FROM orders o
+JOIN order_items oi
+ON o.order_id = oi.order_id
+GROUP BY month
+ORDER BY month;
+SELECT
+c.customer_name,
+COUNT(o.order_id) AS total_orders
+FROM customers c
+JOIN orders o
+ON c.customer_id = o.customer_id
+GROUP BY c.customer_name
+HAVING COUNT(o.order_id) > 1;
+SELECT
+p.category,
+SUM(oi.quantity) AS units_sold
+FROM products p
+JOIN order_items oi
+ON p.product_id = oi.product_id
+GROUP BY p.category
+ORDER BY units_sold DESC;
+SELECT
+p.product_name,
+SUM(oi.quantity * oi.unit_price) AS revenue,
+RANK() OVER(
+ORDER BY SUM(oi.quantity * oi.unit_price) DESC
+) AS revenue_rank
+FROM products p
+JOIN order_items oi
+ON p.product_id = oi.product_id
+GROUP BY p.product_name;
+SELECT
+c.customer_name,
+SUM(oi.quantity * oi.unit_price) AS spending,
+DENSE_RANK() OVER(
+ORDER BY SUM(oi.quantity * oi.unit_price) DESC
+) AS customer_rank
+FROM customers c
+JOIN orders o
+ON c.customer_id = o.customer_id
+JOIN order_items oi
+ON o.order_id = oi.order_id
+GROUP BY c.customer_name;
